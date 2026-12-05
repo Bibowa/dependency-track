@@ -28,3 +28,4 @@ target/
 # Claude Code
 .claude/worktrees/
 .claude/settings.local.json
+.dual-graph/

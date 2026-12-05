@@ -1,0 +1,76 @@
+# This file is part of Dependency-Track.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) OWASP Foundation. All Rights Reserved.
+
+# Single-node stack running the API server built from this working copy
+# (including the CERT@VDE data source).
+#
+#   mvn -pl apiserver -am clean install -DskipTests       # builds apiserver/target, incl. plugins
+#   docker compose -f dev/compose.local.yaml up -d --build
+#
+# Frontend: http://localhost:8081 (admin / admin)
+# API:      http://localhost:8080/api
+name: dtrack-local
+
+services:
+  apiserver:
+    build:
+      context: ../apiserver
+      dockerfile: src/main/docker/Dockerfile
+    image: "ghcr.io/dependencytrack/apiserver:local"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DT_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/dtrack"
+      DT_DATASOURCE_USERNAME: "dtrack"
+      DT_DATASOURCE_PASSWORD: "dtrack"
+      DT_TELEMETRY_SUBMISSION_DEFAULT_ENABLED: "false"
+    ports:
+    - "127.0.0.1:8080:8080"
+    volumes:
+    - "apiserver-data:/data"
+    restart: unless-stopped
+
+  frontend:
+    image: "ghcr.io/dependencytrack/frontend:${DT_FRONTEND_VERSION:-5-snapshot}"
+    environment:
+      # Resolved by the browser, hence localhost rather than the service name.
+      API_BASE_URL: "http://localhost:8080"
+    ports:
+    - "127.0.0.1:8081:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: "dtrack"
+      POSTGRES_USER: "dtrack"
+      POSTGRES_PASSWORD: "dtrack"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    ports:
+    - "127.0.0.1:5432:5432"
+    volumes:
+    - "postgres-data:/var/lib/postgresql"
+    restart: unless-stopped
+
+volumes:
+  apiserver-data: {}
+  postgres-data: {}

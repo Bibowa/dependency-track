@@ -216,6 +216,10 @@ public final class TaskSchedulerInitializer implements ServletContextListener {
                         "GitHub Advisories Mirror",
                         getCronScheduleFromConfig(config, ConfigKeys.TASK_GITHUB_ADVISORY_VULN_DATA_SOURCE_MIRROR_CRON),
                         () -> vulnDataSourceMirrorService.trigger("github", null)),
+                recurringTaskTriggeredOnFirstRun(
+                        "CERT@VDE Mirror",
+                        getCronScheduleFromConfig(config, ConfigKeys.TASK_CERTVDE_VULN_DATA_SOURCE_MIRROR_CRON),
+                        () -> vulnDataSourceMirrorService.trigger("certvde", null)),
                 recurringTask(
                         "Kenna Security Upload",
                         getCronScheduleFromConfig(config, ConfigKeys.TASK_KENNA_SECURITY_UPLOAD_CRON),

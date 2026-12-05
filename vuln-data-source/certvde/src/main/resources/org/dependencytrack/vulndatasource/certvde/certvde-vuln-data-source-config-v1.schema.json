@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dependencytrack.org/schemas/certvde-vuln-data-source-config-v1.schema.json",
+  "type": "object",
+  "javaInterfaces": [
+    "org.dependencytrack.plugin.api.config.RuntimeConfig"
+  ],
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "description": "Whether the CERT@VDE data source should be enabled.",
+      "existingJavaType": "boolean"
+    },
+    "providerUrls": {
+      "type": "array",
+      "title": "CSAF provider metadata URLs",
+      "description": "URLs of the CSAF `provider-metadata.json` documents to mirror. CERT@VDE hosts one CSAF provider per vendor (`https://<vendor>.csaf-tp.certvde.com/.well-known/csaf/provider-metadata.json`). Defaults to all vendors known at release time; any other CSAF 2.0 provider with a directory distribution works as well.",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "title": "Provider metadata URL",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "enabled"
+  ]
+}

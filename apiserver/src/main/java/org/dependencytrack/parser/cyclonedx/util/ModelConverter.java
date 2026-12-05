@@ -1358,6 +1358,7 @@ public class ModelConverter {
             case OSV -> cdxSource.setUrl("https://osv.dev/");
             case SNYK -> cdxSource.setUrl("https://security.snyk.io/");
             case VULNDB -> cdxSource.setUrl("https://vulndb.cyberriskanalytics.com/");
+            case CERTVDE -> cdxSource.setUrl("https://certvde.com/");
             case INTERNAL, CX, JVN, UNKNOWN -> {}
         }
         return cdxSource;
